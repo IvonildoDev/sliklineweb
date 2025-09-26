@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Desmontagem - Slikline Web</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+    <div class="sidebar">
+        <div class="sidebar-title">Slikline</div>
+        <nav>
+            <nav>
+                <ul>
+                    <li><a href="index.html" class="nav-link"><i class="fas fa-home"></i>Home</a></li>
+                    <li><a href="equipe.html" class="nav-link"><i class="fas fa-users"></i>Equipe</a></li>
+                    <li><a href="deslocamento.html" class="nav-link"><i class="fas fa-route"></i>Deslocamento</a></li>
+                    <li><a href="planejamento.html" class="nav-link"><i
+                                class="fas fa-clipboard-list"></i>Planejamento</a></li>
+                    <li><a href="montagem.html" class="nav-link"><i class="fas fa-tools"></i>Montagem</a></li>
+                    <li><a href="teste.html" class="nav-link"><i class="fas fa-flask"></i>Teste</a></li>
+                    <li><a href="operacoes.html" class="nav-link"><i class="fas fa-cogs"></i>Operações</a></li>
+                    <li><a href="desmontagem.html" class="nav-link active"><i class="fas fa-wrench"></i>Desmontagem</a>
+                    </li>
+                    <li><a href="turma.html" class="nav-link"><i class="fas fa-hard-hat"></i>Turma</a></li>
+                    <li><a href="relatorio.html" class="nav-link"><i class="fas fa-chart-bar"></i>Relatório</a></li>
+                    <li><a href="historico.html" class="nav-link"><i class="fas fa-history"></i>Histórico</a></li>
+                </ul>
+            </nav>
+        </nav>
+    </div>
+    <main class="main-content">
+        <section>
+            <h1>Desmontagem</h1>
+            <form id="form-desmontagem" class="montagem-form" autocomplete="off">
+                <div class="montagem-row">
+                    <label for="horainicio">Hora Início:</label>
+                    <input type="time" id="horainicio" name="horainicio" required>
+                </div>
+                <div class="montagem-row">
+                    <label for="horafim">Hora Fim:</label>
+                    <input type="time" id="horafim" name="horafim" required>
+                </div>
+                <div class="montagem-row">
+                    <span class="montagem-frase">Desmontagem do equipamento</span>
+                </div>
+                <button type="submit" class="montagem-registrar-btn">Registrar</button>
+            </form>
+            <div id="desmontagem-msg" class="montagem-msg"></div>
+        </section>
+    </main>
+    <script src="script.js"></script>
+</body>
+
+</html>

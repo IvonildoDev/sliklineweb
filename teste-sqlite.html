@@ -1,0 +1,489 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Teste SQLite - Slikline</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <!-- SQL.js WebAssembly -->
+    <script src="https://sql.js.org/dist/sql-wasm.js"></script>
+
+    <style>
+        .database-panel {
+            background: #f8fafc;
+            border-radius: 8px;
+            padding: 20px;
+            margin: 20px 0;
+            border-left: 4px solid #3b82f6;
+        }
+
+        .db-status {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 20px;
+            font-weight: bold;
+        }
+
+        .status-indicator {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: #ef4444;
+            transition: all 0.3s ease;
+        }
+
+        .status-indicator.connected {
+            background: #10b981;
+        }
+
+        .db-controls {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 10px;
+            margin: 20px 0;
+        }
+
+        .db-btn {
+            padding: 10px 15px;
+            background: #3b82f6;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: background 0.3s ease;
+        }
+
+        .db-btn:hover {
+            background: #2563eb;
+        }
+
+        .db-btn.danger {
+            background: #ef4444;
+        }
+
+        .db-btn.danger:hover {
+            background: #dc2626;
+        }
+
+        .db-btn.success {
+            background: #10b981;
+        }
+
+        .db-btn.success:hover {
+            background: #059669;
+        }
+
+        .db-stats {
+            background: white;
+            border-radius: 6px;
+            padding: 15px;
+            margin: 20px 0;
+            border: 1px solid #e5e7eb;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px;
+            margin-top: 15px;
+        }
+
+        .stat-card {
+            text-align: center;
+            padding: 10px;
+            background: #f9fafb;
+            border-radius: 4px;
+        }
+
+        .stat-number {
+            font-size: 24px;
+            font-weight: bold;
+            color: #3b82f6;
+        }
+
+        .stat-label {
+            font-size: 12px;
+            color: #6b7280;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .log-area {
+            background: #1f2937;
+            color: #f9fafb;
+            padding: 15px;
+            border-radius: 6px;
+            height: 300px;
+            overflow-y: auto;
+            font-family: 'Courier New', monospace;
+            font-size: 12px;
+            margin: 20px 0;
+        }
+
+        .log-entry {
+            margin: 5px 0;
+            padding: 2px 0;
+        }
+
+        .log-success {
+            color: #10b981;
+        }
+
+        .log-warning {
+            color: #f59e0b;
+        }
+
+        .log-error {
+            color: #ef4444;
+        }
+
+        .log-info {
+            color: #3b82f6;
+        }
+    </style>
+</head>
+
+<body>
+    <header class="header">
+        <div class="header-content">
+            <h1><i class="fas fa-database"></i> Slikline - Teste SQLite</h1>
+            <nav>
+                <a href="index.html"><i class="fas fa-home"></i> Início</a>
+                <a href="operacoes.html"><i class="fas fa-cogs"></i> Operações</a>
+                <a href="relatorio.html"><i class="fas fa-chart-bar"></i> Relatórios</a>
+            </nav>
+        </div>
+    </header>
+
+    <main class="main-content">
+        <section class="hero-section">
+            <div class="hero-content">
+                <h2><i class="fas fa-database"></i> Sistema de Banco de Dados SQLite</h2>
+                <p>Teste e gerenciamento do banco de dados local</p>
+            </div>
+        </section>
+
+        <div class="container">
+            <div class="database-panel">
+                <div class="db-status">
+                    <div class="status-indicator" id="status-indicator"></div>
+                    <span id="db-status-text">Desconectado</span>
+                </div>
+
+                <div class="db-controls">
+                    <button class="db-btn" onclick="initDB()">
+                        <i class="fas fa-power-off"></i> Inicializar Banco
+                    </button>
+                    <button class="db-btn success" onclick="createTestData()">
+                        <i class="fas fa-plus"></i> Criar Dados de Teste
+                    </button>
+                    <button class="db-btn" onclick="showStats()">
+                        <i class="fas fa-chart-pie"></i> Mostrar Estatísticas
+                    </button>
+                    <button class="db-btn" onclick="exportData()">
+                        <i class="fas fa-download"></i> Exportar Dados
+                    </button>
+                    <button class="db-btn" onclick="importData()">
+                        <i class="fas fa-upload"></i> Importar Dados
+                    </button>
+                    <button class="db-btn danger" onclick="clearDatabase()">
+                        <i class="fas fa-trash"></i> Limpar Banco
+                    </button>
+                </div>
+
+                <div class="db-stats" id="stats-panel" style="display: none;">
+                    <h3><i class="fas fa-chart-bar"></i> Estatísticas do Banco</h3>
+                    <div class="stats-grid" id="stats-grid">
+                        <!-- Stats serão inseridas aqui -->
+                    </div>
+                </div>
+
+                <div class="log-area" id="log-area">
+                    <div class="log-entry log-info">🗄️ Sistema de log inicializado...</div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Scripts -->
+    <script src="database.js"></script>
+    <script>
+        // --- Interface de Teste do Banco SQLite ---
+
+        let logArea = document.getElementById('log-area');
+        let statusIndicator = document.getElementById('status-indicator');
+        let statusText = document.getElementById('db-status-text');
+        let statsPanel = document.getElementById('stats-panel');
+        let statsGrid = document.getElementById('stats-grid');
+
+        // Função para adicionar log
+        function addLog(message, type = 'info') {
+            const timestamp = new Date().toLocaleTimeString('pt-BR');
+            const logEntry = document.createElement('div');
+            logEntry.className = `log-entry log-${type}`;
+
+            const icon = {
+                success: '✅',
+                warning: '⚠️',
+                error: '❌',
+                info: 'ℹ️'
+            }[type] || 'ℹ️';
+
+            logEntry.innerHTML = `[${timestamp}] ${icon} ${message}`;
+            logArea.appendChild(logEntry);
+            logArea.scrollTop = logArea.scrollHeight;
+        }
+
+        // Atualizar status da conexão
+        function updateStatus(connected) {
+            if (connected) {
+                statusIndicator.classList.add('connected');
+                statusText.textContent = 'Conectado';
+                addLog('Banco de dados conectado com sucesso', 'success');
+            } else {
+                statusIndicator.classList.remove('connected');
+                statusText.textContent = 'Desconectado';
+                addLog('Banco de dados desconectado', 'warning');
+            }
+        }
+
+        // Inicializar banco
+        async function initDB() {
+            addLog('Inicializando banco de dados SQLite...', 'info');
+
+            try {
+                const success = await initDatabase();
+                updateStatus(success);
+
+                if (success) {
+                    addLog('Banco SQLite inicializado com sucesso!', 'success');
+                    showStats();
+                } else {
+                    addLog('Falha ao inicializar o banco de dados', 'error');
+                }
+            } catch (error) {
+                addLog(`Erro: ${error.message}`, 'error');
+                updateStatus(false);
+            }
+        }
+
+        // Criar dados de teste
+        async function createTestData() {
+            if (!window.sliklineDB || !window.sliklineDB.isInitialized) {
+                addLog('Banco não inicializado! Initialize primeiro.', 'warning');
+                return;
+            }
+
+            addLog('Criando dados de teste...', 'info');
+
+            const testData = [
+                {
+                    secao: 'operacoes',
+                    poco: 'POCO-001',
+                    servico: 'Desparafinação Mecânica',
+                    dados: {
+                        tipo: 'Sal',
+                        horaInicio: '08:00',
+                        horaFim: '09:30',
+                        ucaq: 'Sim',
+                        totalBbl: 25.5,
+                        temperatura: 80,
+                        concluida: 'Sim',
+                        status: 'Supervisório ciente'
+                    }
+                },
+                {
+                    secao: 'operacoes',
+                    poco: 'POCO-002',
+                    servico: 'BPV',
+                    dados: {
+                        tipoBPV: 'Assentar BPV',
+                        horaInicio: '10:00',
+                        horaFim: '11:15',
+                        ucaq: 'Não',
+                        concluida: 'Sim',
+                        status: 'Poço entregue à sonda.'
+                    }
+                },
+                {
+                    secao: 'planejamento',
+                    poco: 'POCO-003',
+                    servico: 'Planejamento Geral',
+                    dados: {
+                        responsavel: 'João Silva',
+                        prazo: '2024-12-30',
+                        observacoes: 'Planejamento para próxima operação'
+                    }
+                }
+            ];
+
+            try {
+                for (const item of testData) {
+                    const id = await window.sliklineDB.insertRecord(
+                        item.secao,
+                        item.dados,
+                        item.poco,
+                        item.servico
+                    );
+
+                    if (id) {
+                        addLog(`Registro criado: ${item.servico} (${item.poco}) - ID: ${id}`, 'success');
+                    }
+                }
+
+                addLog('Todos os dados de teste foram criados!', 'success');
+                showStats();
+            } catch (error) {
+                addLog(`Erro ao criar dados de teste: ${error.message}`, 'error');
+            }
+        }
+
+        // Mostrar estatísticas
+        async function showStats() {
+            if (!window.sliklineDB || !window.sliklineDB.isInitialized) {
+                addLog('Banco não inicializado!', 'warning');
+                return;
+            }
+
+            try {
+                const stats = window.sliklineDB.getStats();
+                const allRecords = window.sliklineDB.getAllRecords();
+
+                addLog(`Obtendo estatísticas: ${allRecords.length} registros totais`, 'info');
+
+                // Limpar grid de estatísticas
+                statsGrid.innerHTML = '';
+
+                // Estatística geral
+                const totalCard = document.createElement('div');
+                totalCard.className = 'stat-card';
+                totalCard.innerHTML = `
+                    <div class="stat-number">${allRecords.length}</div>
+                    <div class="stat-label">Total de Registros</div>
+                `;
+                statsGrid.appendChild(totalCard);
+
+                // Estatísticas por seção
+                Object.entries(stats).forEach(([secao, data]) => {
+                    const card = document.createElement('div');
+                    card.className = 'stat-card';
+                    card.innerHTML = `
+                        <div class="stat-number">${data.total}</div>
+                        <div class="stat-label">${secao}</div>
+                    `;
+                    statsGrid.appendChild(card);
+                });
+
+                // Mostrar painel de estatísticas
+                statsPanel.style.display = 'block';
+
+                addLog('Estatísticas atualizadas!', 'success');
+            } catch (error) {
+                addLog(`Erro ao obter estatísticas: ${error.message}`, 'error');
+            }
+        }
+
+        // Exportar dados
+        function exportData() {
+            if (!window.sliklineDB || !window.sliklineDB.isInitialized) {
+                addLog('Banco não inicializado!', 'warning');
+                return;
+            }
+
+            try {
+                const exportData = window.sliklineDB.exportData();
+
+                const blob = new Blob([JSON.stringify(exportData, null, 2)], {
+                    type: 'application/json'
+                });
+
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = `slikline_backup_${new Date().toISOString().split('T')[0]}.json`;
+                a.click();
+
+                URL.revokeObjectURL(url);
+
+                addLog(`Dados exportados: ${exportData.total_records} registros`, 'success');
+            } catch (error) {
+                addLog(`Erro ao exportar dados: ${error.message}`, 'error');
+            }
+        }
+
+        // Importar dados
+        function importData() {
+            if (!window.sliklineDB || !window.sliklineDB.isInitialized) {
+                addLog('Banco não inicializado!', 'warning');
+                return;
+            }
+
+            const input = document.createElement('input');
+            input.type = 'file';
+            input.accept = '.json';
+            input.onchange = async (e) => {
+                const file = e.target.files[0];
+                if (!file) return;
+
+                try {
+                    const text = await file.text();
+                    const data = JSON.parse(text);
+
+                    addLog(`Importando ${data.total_records || 0} registros...`, 'info');
+
+                    const success = window.sliklineDB.importData(data);
+
+                    if (success) {
+                        addLog('Dados importados com sucesso!', 'success');
+                        showStats();
+                    } else {
+                        addLog('Falha ao importar dados', 'error');
+                    }
+                } catch (error) {
+                    addLog(`Erro ao importar: ${error.message}`, 'error');
+                }
+            };
+
+            input.click();
+        }
+
+        // Limpar banco de dados
+        function clearDatabase() {
+            if (!window.sliklineDB || !window.sliklineDB.isInitialized) {
+                addLog('Banco não inicializado!', 'warning');
+                return;
+            }
+
+            if (confirm('⚠️ ATENÇÃO: Isso irá apagar TODOS os dados do banco! Deseja continuar?')) {
+                try {
+                    // Recriar tabelas (isso limpa todos os dados)
+                    window.sliklineDB.db.run('DELETE FROM registros');
+                    window.sliklineDB.save();
+
+                    addLog('Banco de dados limpo!', 'warning');
+                    showStats();
+                } catch (error) {
+                    addLog(`Erro ao limpar banco: ${error.message}`, 'error');
+                }
+            }
+        }
+
+        // Event listeners
+        window.addEventListener('databaseReady', () => {
+            updateStatus(true);
+            showStats();
+        });
+
+        // Auto-inicializar na página de teste
+        document.addEventListener('DOMContentLoaded', () => {
+            addLog('Página de teste carregada. Clique em "Inicializar Banco" para começar.', 'info');
+        });
+    </script>
+</body>
+
+</html>

@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Operações - Slikline Web</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="style.css">
+
+    <!-- SQL.js WebAssembly -->
+    <script src="https://sql.js.org/dist/sql-wasm.js"></script>
+</head>
+
+<body>
+    <div class="sidebar">
+        <div class="sidebar-title">Slikline</div>
+        <nav>
+            <ul>
+                <li><a href="index.html" class="nav-link"><i class="fas fa-home"></i>Home</a></li>
+                <li><a href="equipe.html" class="nav-link"><i class="fas fa-users"></i>Equipe</a></li>
+                <li><a href="deslocamento.html" class="nav-link"><i class="fas fa-route"></i>Deslocamento</a></li>
+                <li><a href="planejamento.html" class="nav-link"><i class="fas fa-clipboard-list"></i>Planejamento</a>
+                </li>
+                <li><a href="montagem.html" class="nav-link"><i class="fas fa-tools"></i>Montagem</a></li>
+                <li><a href="teste.html" class="nav-link"><i class="fas fa-flask"></i>Teste</a></li>
+                <li><a href="operacoes.html" class="nav-link active"><i class="fas fa-cogs"></i>Operações</a></li>
+                <li><a href="desmontagem.html" class="nav-link"><i class="fas fa-wrench"></i>Desmontagem</a></li>
+                <li><a href="turma.html" class="nav-link"><i class="fas fa-hard-hat"></i>Turma</a></li>
+                <li><a href="relatorio.html" class="nav-link"><i class="fas fa-chart-bar"></i>Relatório</a></li>
+                <li><a href="historico.html" class="nav-link"><i class="fas fa-history"></i>Histórico</a></li>
+            </ul>
+        </nav>
+    </div>
+    <main class="main-content">
+        <section>
+            <h1>Operações</h1>
+            <form id="form-operacoes" class="operacoes-form" autocomplete="off">
+                <div class="operacoes-row">
+                    <label for="poco">Nome do poço:</label>
+                    <input type="text" id="poco" name="poco" required placeholder="Digite o nome do poço">
+                </div>
+                <div class="operacoes-row">
+                    <label>Serviço:</label>
+                    <div class="operacoes-servicos">
+                        <button type="button" class="servico-btn" data-servico="Desparafinação Mecânica"><i
+                                class="fas fa-snowflake"></i> Desparafinação Mecânica</button>
+                        <button type="button" class="servico-btn" data-servico="BPV"><i
+                                class="fas fa-compress-arrows-alt"></i> BPV</button>
+                        <button type="button" class="servico-btn" data-servico="STV"><i class="fas fa-valve"></i>
+                            STV</button>
+                        <button type="button" class="servico-btn" data-servico="Sliding Sleeve"><i
+                                class="fas fa-arrows-alt-h"></i> Sliding Sleeve</button>
+                        <button type="button" class="servico-btn" data-servico="Estampagem"><i
+                                class="fas fa-hammer"></i> Estampagem</button>
+                        <button type="button" class="servico-btn" data-servico="Teste plug"><i class="fas fa-flask"></i>
+                            Teste plug</button>
+                        <button type="button" class="servico-btn" data-servico="Checagem de coluna"><i
+                                class="fas fa-search"></i> Checagem de coluna</button>
+                        <button type="button" class="servico-btn rpe-btn" data-servico="RPE"><i
+                                class="fas fa-gauge-high"></i> RPE</button>
+                    </div>
+                </div>
+                <button type="submit" class="operacoes-registrar-btn">Registrar</button>
+            </form>
+            <div id="operacoes-msg" class="operacoes-msg"></div>
+
+            <!-- Modal base -->
+            <div id="operacoes-modal-overlay" class="operacoes-modal-overlay">
+                <div class="operacoes-modal">
+                    <div class="operacoes-modal-title" id="operacoes-modal-title"></div>
+                    <div class="operacoes-modal-content" id="operacoes-modal-content"></div>
+                    <div class="operacoes-modal-actions">
+                        <button type="button" id="operacoes-modal-close" class="operacoes-modal-btn">Fechar</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Scripts -->
+    <script src="database.js"></script>
+    <script src="script.js"></script>
+</body>
+
+</html>

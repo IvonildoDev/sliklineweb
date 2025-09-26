@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Debug Modais - Slikline Web</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+    <div class="container">
+        <h1>🔍 Debug Modais - Slikline Web</h1>
+        <p>Este arquivo é para debugar os problemas com os modais.</p>
+
+        <form id="form-operacoes" class="operacoes-form" autocomplete="off">
+            <div class="operacoes-row">
+                <label for="poco">Nome do poço:</label>
+                <input type="text" id="poco" name="poco" required placeholder="Digite o nome do poço" value="Debug-001">
+            </div>
+            <div class="operacoes-row">
+                <label>Serviço:</label>
+                <div class="operacoes-servicos">
+                    <button type="button" class="servico-btn" data-servico="BPV">🔧 BPV</button>
+                    <button type="button" class="servico-btn" data-servico="Teste plug">🧪 Teste plug</button>
+                </div>
+            </div>
+            <button type="submit" class="operacoes-registrar-btn">Registrar</button>
+        </form>
+        <div id="operacoes-msg" class="operacoes-msg"></div>
+
+        <!-- Modal base -->
+        <div id="operacoes-modal-overlay" class="operacoes-modal-overlay">
+            <div class="operacoes-modal">
+                <div class="operacoes-modal-title" id="operacoes-modal-title">TÍTULO DO MODAL</div>
+                <div class="operacoes-modal-content" id="operacoes-modal-content">CONTEÚDO DO MODAL</div>
+                <div class="operacoes-modal-actions">
+                    <button type="button" id="operacoes-modal-close" class="operacoes-modal-btn">Fechar</button>
+                </div>
+            </div>
+        </div>
+
+        <div style="margin-top: 20px; padding: 20px; background: #f3f4f6; border-radius: 8px;">
+            <h3>🔧 Debug Info:</h3>
+            <div id="debug-info"
+                style="background: white; padding: 10px; border-radius: 4px; font-family: monospace; font-size: 12px;">
+                Carregando...
+            </div>
+
+            <button onclick="testModal()"
+                style="margin-top: 10px; padding: 8px 16px; background: #2563eb; color: white; border: none; border-radius: 4px; cursor: pointer;">
+                🧪 Teste Manual do Modal
+            </button>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+    <script>
+        // Debug adicional
+        document.addEventListener('DOMContentLoaded', function () {
+            const debugInfo = document.getElementById('debug-info');
+
+            function updateDebugInfo() {
+                const modalOverlay = document.getElementById('operacoes-modal-overlay');
+                const servicoBtns = document.querySelectorAll('.servico-btn:not(.disabled)');
+
+                debugInfo.innerHTML = `
+                    <strong>Debug Information:</strong><br>
+                    • Modal Overlay: ${modalOverlay ? 'ENCONTRADO' : 'NÃO ENCONTRADO'}<br>
+                    • Botões de Serviço: ${servicoBtns.length} encontrados<br>
+                    • Script carregado: ${typeof window.conteudoServicos !== 'undefined' ? 'SIM' : 'NÃO'}<br>
+                    • Timestamp: ${new Date().toLocaleTimeString()}
+                `;
+            }
+
+            updateDebugInfo();
+            setInterval(updateDebugInfo, 2000);
+        });
+
+        function testModal() {
+            const modalOverlay = document.getElementById('operacoes-modal-overlay');
+            const modalTitle = document.getElementById('operacoes-modal-title');
+            const modalContent = document.getElementById('operacoes-modal-content');
+
+            console.log('Teste manual do modal...');
+
+            if (modalOverlay) {
+                modalTitle.textContent = 'TESTE MANUAL';
+                modalContent.innerHTML = '<p>Este é um teste manual do modal!</p>';
+                modalOverlay.classList.add('show');
+                console.log('Modal aberto manualmente!');
+            } else {
+                console.error('Modal overlay não encontrado!');
+            }
+        }
+
+        // Log de eventos
+        document.addEventListener('click', function (e) {
+            if (e.target.classList.contains('servico-btn')) {
+                console.log('Botão clicado:', e.target);
+                console.log('Data-servico:', e.target.getAttribute('data-servico'));
+                console.log('Text content:', e.target.textContent);
+            }
+        });
+    </script>
+</body>
+
+</html>
